@@ -1,0 +1,19 @@
+[project]
+name = "pureproxy"
+version = "0.1.1"
+description = "Standalone Windows proxy client with built-in Mihomo kernel, strict IP verification, and per-app Global+TUN routing"
+requires-python = ">=3.11"
+dependencies = [
+    "pywebview>=5.0",
+    "pystray>=0.19.5",
+    "Pillow>=10.0.0",
+    "PyYAML>=6.0.1",
+    "httpx[socks]>=0.27.0",
+    "psutil>=5.9.8",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "pyinstaller>=6.0.0",
+]

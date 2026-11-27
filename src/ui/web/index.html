@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Velo</title>
+  <link rel="icon" type="image/png" href="velo_icon.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <img class="brand-icon" src="velo_icon.png" alt="Velo" />
+        <span class="brand-dot" id="brand-dot"></span>
+        <span class="brand-name">Velo</span>
+        <span class="admin-pill" id="admin-pill" title="已获取管理员权限，支持 TUN 模式"></span>
+      </div>
+      <nav class="tabs">
+        <button class="tab active" data-tab="home">首页</button>
+        <button class="tab" data-tab="sub">订阅</button>
+        <button class="tab" data-tab="logs">记录</button>
+        <button class="tab" data-tab="settings">设置</button>
+      </nav>
+    </header>
+
+    <div class="banner warning hidden" id="conflict-banner"></div>
+    <div class="banner error hidden" id="killswitch-banner"></div>
+    <div class="banner error hidden" id="error-banner">
+      <span id="error-text"></span>
+      <button class="btn-mini hidden" id="btn-uac-relaunch">以管理员重启</button>
+    </div>
+
+    <!-- 首页（控制台） -->
+    <main class="page active" id="page-home">
+      <section class="card hero-card">
+        <div class="hero-top">
+          <div>
+            <div class="status-title" id="status-title">未连接</div>
+            <div class="status-sub" id="status-sub">导入订阅后选择下方任意一种连接方式</div>
+          </div>
+        </div>
+
+        <!-- 两个独立连接开关：严格软件连接 vs 普通网站连接 -->
+        <div class="dual-connect-grid">
+          <div class="conn-box" id="box-strict-app">
+            <div class="conn-box-info">
+              <div class="conn-box-title">严格软件连接</div>
+              <div class="conn-box-desc">指定软件全局 + TUN · 防 IP 泄露</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="switch-strict-app" />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="conn-box" id="box-web-rule">
+            <div class="conn-box-info">
+              <div class="conn-box-title">普通网站连接</div>
+              <div class="conn-box-desc">规则代理 · 仅系统代理，无需 TUN</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="switch-web-rule" />
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 仿 Google 风格 IP 地理位置条 -->
+        <div class="geo-bar hidden" id="geo-bar">
+          <span class="geo-country" id="geo-country">日本</span>
+          <span class="geo-sep"></span>
+          <span class="geo-dot"></span>
+          <span class="geo-loc" id="geo-loc">正在获取位置...</span>
+        </div>
+
+        <div class="verified-bar hidden" id="verified-bar">
+          <span class="badge-ok" id="verified-badge">✓ IP 已严格校验</span>
+          <span class="verified-meta" id="verified-meta"></span>
+        </div>
+      </section>
+
+      <!-- 指定软件 IP 就绪状态（原位置展示软件 ICO + 绿色钩子 / 红色叉子） -->
+      <section class="card">
+        <div class="card-head-compact">
+          <div>
+            <div class="card-title">软件 IP 检测状态</div>
+            <div class="card-desc">仅当出口 IP 与 TUN 全局均满足要求时显示绿色钩子</div>
+          </div>
+          <button class="btn-link" id="btn-goto-app-settings">管理</button>
+        </div>
+        <div class="app-icon-grid" id="home-app-icons"></div>
+      </section>
+
+      <!-- 目标地区 -->
+      <section class="card">
+        <div class="card-head-compact">
+          <span class="card-title">目标地区</span>
+          <button class="btn-link" id="btn-retest">重新测速</button>
+        </div>
+        <div class="pill-group" id="region-pills">
+          <button class="pill" data-region="JP">日本</button>
+          <button class="pill" data-region="HK">香港</button>
+          <button class="pill" data-region="SG">新加坡</button>
+          <button class="pill" data-region="US">美国</button>
+          <button class="pill" data-region="TW">台湾</button>
+          <button class="pill" data-region="ALL">自动</button>
+        </div>
+      </section>
+
+      <!-- 代理模式 & 接管方式 -->
+      <section class="card">
+        <div class="card-head-compact">
+          <span class="card-title">代理模式</span>
+        </div>
+        <div class="segmented" id="mode-segment">
+          <button class="seg-btn" data-mode="rule">规则</button>
+          <button class="seg-btn" data-mode="global">全局</button>
+          <button class="seg-btn" data-mode="direct">直连</button>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-item">
+            <span>系统代理</span>
+            <label class="switch">
+              <input type="checkbox" id="toggle-sysproxy" />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="toggle-item">
+            <span>TUN 模式</span>
+            <label class="switch">
+              <input type="checkbox" id="toggle-tun" />
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- 实时速率、本次/月度流量与最快节点监控 -->
+      <section class="card telemetry-card">
+        <div class="traffic-grid">
+          <div class="traffic-box">
+            <span class="traffic-label">↑ 实时上传</span>
+            <span class="traffic-val" id="live-up">0 B/s</span>
+          </div>
+          <div class="traffic-box">
+            <span class="traffic-label">↓ 实时下载</span>
+            <span class="traffic-val" id="live-down">0 B/s</span>
+          </div>
+          <div class="traffic-box">
+            <span class="traffic-label">本次流量</span>
+            <span class="traffic-val" id="live-session-total">0 B</span>
+          </div>
+          <div class="traffic-box">
+            <span class="traffic-label">本月累计</span>
+            <span class="traffic-val" id="live-monthly-total">0 B</span>
+          </div>
+        </div>
+        <div class="fastest-row">
+          <div class="fastest-line">
+            <span class="fastest-k">当前连接节点</span>
+            <span class="fastest-v" id="live-current-node">-</span>
+          </div>
+          <div class="fastest-line">
+            <span class="fastest-k">最快下载节点 <small id="live-dl-time"></small></span>
+            <span class="fastest-v">
+              <span id="live-fastest-node">-</span>
+              <span class="speed-badge hidden" id="live-fastest-mbps"></span>
+            </span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 订阅 -->
+    <main class="page" id="page-sub">
+      <section class="card">
+        <div class="card-title">导入订阅</div>
+        <div class="card-desc">支持 Clash 订阅链接、Base64、sing-box JSON 或直接粘贴节点链接</div>
+        <input class="input" id="sub-name" placeholder="订阅名称（可选，如：主力机场）" />
+        <textarea class="textarea" id="sub-source" rows="3" placeholder="粘贴订阅链接 (https://...) 或节点内容"></textarea>
+        <div class="row-actions">
+          <button class="btn-primary" id="btn-import-sub">导入并应用</button>
+        </div>
+      </section>
+
+      <section class="card" id="active-sub-card">
+        <div class="card-head-compact">
+          <span class="card-title">当前订阅</span>
+        </div>
+        <div id="sub-info" class="sub-info">暂无订阅</div>
+        <div class="row-actions">
+          <button class="btn-outline" id="btn-update-sub">更新订阅</button>
+          <button class="btn-outline" id="btn-rollback-sub">回滚上一版</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- 状态与记录 -->
+    <main class="page" id="page-logs">
+      <section class="card">
+        <div class="card-head-compact">
+          <span class="card-title">运行状态</span>
+          <button class="btn-link" id="btn-refresh-logs">刷新</button>
+        </div>
+        <div class="kv-grid" id="status-kv"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-title">节点切换记录</div>
+        <div class="list-scroll" id="switch-list"></div>
+      </section>
+
+      <section class="card">
+        <details>
+          <summary class="card-title clickable">运行日志（点击展开）</summary>
+          <div class="log-box" id="raw-logs"></div>
+        </details>
+      </section>
+    </main>
+
+    <!-- 设置（含指定软件全局 + TUN 管理） -->
+    <main class="page" id="page-settings">
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">指定软件全局 + TUN</div>
+            <div class="card-desc">选中的软件走全局代理 + TUN，其余软件自动走规则分流</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggle-per-app" />
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="app-chips" id="app-chips"></div>
+        <div class="card-actions">
+          <button class="btn-outline" id="btn-open-app-modal">+ 选择软件</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-title">高级参数</div>
+        <div class="setting-row">
+          <label>开机自动启动（管理员权限）</label>
+          <input type="checkbox" id="toggle-autostart" />
+        </div>
+        <div class="setting-row">
+          <label>开启 TUN 时自动关闭系统代理</label>
+          <input type="checkbox" id="cfg-auto-sysproxy" />
+        </div>
+        <div class="setting-row">
+          <label>断网或节点全失效时自动关闭指定软件（防 IP 泄露）</label>
+          <input type="checkbox" id="cfg-kill-switch" />
+        </div>
+        <div class="setting-row">
+          <label>严格 IP 校验模式（不符即切换）</label>
+          <input type="checkbox" id="cfg-strict-ip" />
+        </div>
+        <div class="setting-grid">
+          <div>
+            <label>测速超时 (ms)</label>
+            <input class="input" type="number" id="cfg-timeout" />
+          </div>
+          <div>
+            <label>并发数 (4-8)</label>
+            <input class="input" type="number" id="cfg-concurrency" />
+          </div>
+          <div>
+            <label>最小提升 (ms)</label>
+            <input class="input" type="number" id="cfg-improve-ms" />
+          </div>
+          <div>
+            <label>切换冷却 (秒)</label>
+            <input class="input" type="number" id="cfg-cooldown" />
+          </div>
+        </div>
+        <label class="field-label">自定义地区正则（留空使用预设）</label>
+        <input class="input" id="cfg-inc-regex" placeholder="例如: 日本|JP|Tokyo" />
+        <label class="field-label">排除关键词正则</label>
+        <input class="input" id="cfg-exc-regex" />
+        <div class="row-actions">
+          <button class="btn-primary" id="btn-save-settings">保存设置</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 选择软件弹窗 -->
+  <div class="modal-backdrop hidden" id="app-modal">
+    <div class="modal">
+      <div class="modal-head">
+        <span>选择需要全局代理的软件</span>
+        <button class="btn-link" id="btn-close-modal">关闭</button>
+      </div>
+      <div class="modal-tools">
+        <input class="input" id="app-search" placeholder="搜索正在运行的软件..." />
+        <button class="btn-outline" id="btn-browse-exe">浏览 .exe</button>
+      </div>
+      <div class="modal-opts">
+        <label><input type="radio" name="match-type" value="dir_regex" checked /> 匹配所在目录（推荐，含子进程）</label>
+        <label><input type="radio" name="match-type" value="exe_path" /> 仅精确路径</label>
+      </div>
+      <div class="app-picker-list" id="app-picker-list"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
