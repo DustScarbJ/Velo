@@ -215,6 +215,7 @@ class AppConfig:
     auto_disable_sysproxy_on_tun: bool = True
     kill_switch_enabled: bool = True
     auto_start: bool = False
+    language: str = "zh-CN"
     selected_region: str = "JP"
     custom_include_regex: str = ""
     custom_exclude_regex: str = DEFAULT_EXCLUDE_REGEX
@@ -236,6 +237,7 @@ class AppConfig:
             "auto_disable_sysproxy_on_tun": self.auto_disable_sysproxy_on_tun,
             "kill_switch_enabled": self.kill_switch_enabled,
             "auto_start": self.auto_start,
+            "language": self.language,
             "selected_region": self.selected_region,
             "custom_include_regex": self.custom_include_regex,
             "custom_exclude_regex": self.custom_exclude_regex,
@@ -260,6 +262,7 @@ class AppConfig:
             auto_disable_sysproxy_on_tun=bool(data.get("auto_disable_sysproxy_on_tun", True)),
             kill_switch_enabled=bool(data.get("kill_switch_enabled", True)),
             auto_start=bool(data.get("auto_start", False)),
+            language=data.get("language", "zh-CN"),
             selected_region=data.get("selected_region", "JP"),
             custom_include_regex=data.get("custom_include_regex", ""),
             custom_exclude_regex=data.get("custom_exclude_regex", DEFAULT_EXCLUDE_REGEX),

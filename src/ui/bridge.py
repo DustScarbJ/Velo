@@ -119,6 +119,9 @@ class UIBridge:
     def set_auto_start(self, enabled: bool) -> Dict[str, Any]:
         return self.controller.set_auto_start(enabled)
 
+    def set_language(self, lang: str) -> Dict[str, Any]:
+        return self.controller.set_language(lang)
+
     def update_advanced_settings(self, settings: Dict[str, Any]) -> Dict[str, Any]:
         return self.controller.update_advanced_settings(settings)
 

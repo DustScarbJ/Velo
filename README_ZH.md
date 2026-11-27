@@ -34,6 +34,7 @@
   - **默认以管理员身份启动**（确保 Wintun TUN 虚拟网卡开箱可用）。
   - **开机自动启动**：基于 Windows 任务计划程序（`HighestAvailable` 最高权限运行，支持电池供电启动）。
   - 系统托盘常驻与 PyWebView 现代化界面。
+  - **中英文双语界面（`简体中文 / English`）**：支持顶部快捷切换与设置页持久化保存。
 
 ## 技术栈
 
@@ -75,7 +76,7 @@ python scripts/download_core.py
 python scripts/build_exe.py
 ```
 
-打包完成后将在 `dist/Velo_v0.1.1.exe` 生成单文件免安装可执行程序。
+打包完成后将在 `dist/Velo_v0.1.2.exe` 生成单文件免安装可执行程序。
 
 ## 运行测试
 

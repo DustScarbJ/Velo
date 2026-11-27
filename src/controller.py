@@ -331,6 +331,15 @@ class AppController:
         self._emit_status()
         return {"ok": True, "auto_start_enabled": want}
 
+    def set_language(self, lang: str) -> Dict[str, Any]:
+        normalized = "en" if str(lang).lower().startswith("en") else "zh-CN"
+        with self._lock:
+            self.cfg.language = normalized
+            self.storage.save_config(self.cfg)
+        self.storage.append_log("INFO", "i18n", f"UI language changed to: {normalized}")
+        self._emit_status()
+        return {"ok": True, "language": normalized}
+
     # ---- Mode & Takeover Toggles ----
     def set_proxy_mode(self, mode_str: str) -> Dict[str, Any]:
         mode = ProxyMode(mode_str)

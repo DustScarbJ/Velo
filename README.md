@@ -36,6 +36,7 @@ English | [简体中文](./README_ZH.md)
   - Runs with **Administrator privileges by default** (required for Wintun TUN).
   - **Auto-Start on Boot** via Windows Task Scheduler (`HighestAvailable` run level, battery-safe).
   - System tray integration (`pystray`) and clean PyWebView UI.
+  - **Bilingual UI (`English / 简体中文`)** with instant language switcher in the top bar and Settings.
 
 ## Tech Stack
 
@@ -77,7 +78,7 @@ python scripts/download_core.py
 python scripts/build_exe.py
 ```
 
-The standalone executable will be generated at `dist/Velo_v0.1.1.exe`.
+The standalone executable will be generated at `dist/Velo_v0.1.2.exe`.
 
 ## Testing
 
