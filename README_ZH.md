@@ -2,7 +2,7 @@
 
 <img src="./assets/velo_icon.png" alt="Velo Logo" width="96" height="96" />
 
-# Velo
+# Velo — Windows 代理客户端（内置 Mihomo 内核 · 指定软件全局+TUN · 严格 IP 校验）
 
 **内置 Mihomo 内核的独立 Windows 代理客户端，支持严格出口 IP 校验、指定软件全局+TUN 分流与防泄露 Kill-Switch。**
 

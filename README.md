@@ -2,9 +2,11 @@
 
 <img src="./assets/velo_icon.png" alt="Velo Logo" width="96" height="96" />
 
-# Velo
+# Velo — Windows Mihomo Proxy Client | Windows 代理客户端
 
 **A standalone Windows proxy client with built-in Mihomo kernel, strict exit-IP verification, per-app Global+TUN routing, and anti-leak Kill-Switch.**
+
+**Windows 代理客户端：内置 Mihomo 内核、指定软件全局+TUN、严格出口 IP 校验与防泄露 Kill-Switch。**
 
 English | [简体中文](./README_ZH.md)
 
